@@ -1,0 +1,29 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DevOps Task Manager</title><link rel="stylesheet" href="/style.css"></head><body><nav><h2>Task Manager</h2><a href="/">Dashboard</a><a href="/tasks/new">Add Task</a></nav><main>
+<h1>Dashboard</h1>
+<section class="cards">
+  <div>Total<b th:text="${total}"></b></div>
+  <div>Completed<b th:text="${completed}"></b></div>
+  <div>Pending<b th:text="${pending}"></b></div>
+  <div>In progress<b th:text="${progress}"></b></div>
+</section>
+<form class="bar" action="/" method="get">
+  <input name="q" th:value="${q}" placeholder="Search by title">
+  <select name="status"><option value="">All statuses</option>
+    <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == selected}"></option></select>
+  <button>Apply</button>
+</form>
+<div class="scroll"><table>
+  <tr><th>ID</th><th>Title</th><th>Description</th><th>Priority</th><th>Status</th><th>Created</th><th>Due</th><th>Actions</th></tr>
+  <tr th:each="t : ${tasks}">
+    <td th:text="${t.id}"></td><td th:text="${t.title}"></td><td th:text="${t.description}"></td>
+    <td><span th:class="${'tag ' + t.priority}" th:text="${t.priority}"></span></td>
+    <td><form th:action="@{/tasks/{id}/status(id=${t.id})}" method="post">
+      <select name="status" onchange="this.form.submit()">
+        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == t.status}"></option></select></form></td>
+    <td th:text="${t.createdDate}"></td><td th:text="${t.dueDate}"></td>
+    <td class="bar"><a th:href="@{/tasks/{id}/edit(id=${t.id})}">Edit</a>
+      <form th:action="@{/tasks/{id}/delete(id=${t.id})}" method="post" onsubmit="return confirm('Delete this task?')"><button class="danger">Delete</button></form></td>
+  </tr>
+  <tr th:if="${tasks.empty}"><td colspan="8">No tasks found</td></tr>
+</table></div>
+</main></body></html>

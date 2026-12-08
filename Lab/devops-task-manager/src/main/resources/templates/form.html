@@ -1,0 +1,12 @@
+<!doctype html><html xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DevOps Task Manager</title><link rel="stylesheet" href="/style.css"></head><body><nav><h2>Task Manager</h2><a href="/">Dashboard</a><a href="/tasks/new">Add Task</a></nav><main>
+<h1>Task details</h1>
+<form class="card" th:action="@{${action}}" th:object="${task}" method="post">
+  <p class="error" th:each="e : ${#fields.detailedErrors()}" th:text="${e.fieldName + ': ' + e.message}"></p>
+  <label>Title <input th:field="*{title}" required maxlength="100"></label>
+  <label>Description <textarea th:field="*{description}" maxlength="500"></textarea></label>
+  <label>Priority <select th:field="*{priority}"><option th:each="p : ${priorities}" th:value="${p}" th:text="${p}"></option></select></label>
+  <label>Status <select th:field="*{status}"><option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option></select></label>
+  <label>Due date <input type="date" th:field="*{dueDate}" required></label>
+  <button>Save task</button> <a href="/">Cancel</a>
+</form>
+</main></body></html>

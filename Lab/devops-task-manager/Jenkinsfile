@@ -1,0 +1,26 @@
+// Assumes a Linux agent with JDK 17, Maven and Docker
+pipeline {
+  agent any
+  parameters {
+    booleanParam(name: 'RUN_SONAR', defaultValue: false, description: 'Needs a SonarQube server named "sonar" in Jenkins')
+    booleanParam(name: 'DEPLOY', defaultValue: false, description: 'Run with Docker Compose on this agent')
+  }
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Build') { steps { sh 'mvn -B clean compile' } }
+    stage('Unit Test') {
+      steps { sh 'mvn -B test' }
+      post { always { junit 'target/surefire-reports/*.xml' } }
+    }
+    stage('SonarQube Analysis') {
+      when { expression { params.RUN_SONAR } }
+      steps { withSonarQubeEnv('sonar') { sh 'mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Dsonar.projectKey=devops-task-manager' } }
+    }
+    stage('Package') { steps { sh 'mvn -B package -DskipTests' } }
+    stage('Docker Build') { steps { sh 'docker build -t devops-task-manager:${BUILD_NUMBER} .' } }
+    stage('Deployment') {
+      when { expression { params.DEPLOY } }
+      steps { sh 'docker compose up -d --build' }
+    }
+  }
+}
