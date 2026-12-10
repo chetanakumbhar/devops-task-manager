@@ -4,6 +4,7 @@ pipeline {
 
     tools {
         jdk 'JDK17'
+        maven 'Maven3'
     }
 
     options {
@@ -21,36 +22,42 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Building Java application'
-                sh 'chmod +x mvnw'
-                sh './mvnw clean compile'
+                dir('Lab/devops-task-manager') {
+                    echo 'Building Java application'
+                    sh 'java -version'
+                    sh 'mvn -version'
+                    sh 'mvn clean compile'
+                }
             }
         }
 
         stage('Unit Tests') {
             steps {
-                echo 'Executing unit tests'
-                sh './mvnw test'
+                dir('Lab/devops-task-manager') {
+                    echo 'Executing unit tests'
+                    sh 'mvn test'
+                }
             }
-
             post {
                 always {
                     junit allowEmptyResults: true,
-                          testResults: 'target/surefire-reports/*.xml'
+                          testResults: 'Lab/devops-task-manager/target/surefire-reports/*.xml'
                 }
             }
         }
 
         stage('Package') {
             steps {
-                echo 'Packaging Spring Boot application'
-                sh './mvnw package -DskipTests'
+                dir('Lab/devops-task-manager') {
+                    echo 'Packaging Spring Boot application'
+                    sh 'mvn package -DskipTests'
+                }
             }
         }
 
         stage('Archive Artifact') {
             steps {
-                archiveArtifacts artifacts: 'target/*.jar',
+                archiveArtifacts artifacts: 'Lab/devops-task-manager/target/*.jar',
                                  fingerprint: true
             }
         }
